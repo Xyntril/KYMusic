@@ -195,6 +195,9 @@ jobs:
         run: |
           chmod +x KYMusic-*.AppImage
           export APPIMAGE_EXTRACT_AND_RUN=1
+          # The AppImage does not yet bundle organically Qt.labs.platform and
+          # org.kde.desktop QML modules; provide them from the system Qt.
+          export QML2_IMPORT_PATH="${QML2_IMPORT_PATH:+$QML2_IMPORT_PATH:}/usr/lib/x86_64-linux-gnu/qt6/qml"
           set +e
           xvfb-run -a timeout --signal=KILL 25 \
             ./KYMusic-*.AppImage --appimage-extract-and-run > app.log 2>&1
@@ -266,7 +269,7 @@ jobs:
           host: 'all_os'
           target: 'android'
           arch: 'android_arm64_v8a'
-          modules: 'qtmultimedia qtshadertools qtsvg'
+          modules: 'qtmultimedia qtshadertools'
 
       - name: Set Qt paths
         run: |
