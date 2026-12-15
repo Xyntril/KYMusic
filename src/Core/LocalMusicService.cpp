@@ -15,9 +15,11 @@
 #include <QThread>
 #include <QUrl>
 
+#ifdef HAVE_TAGLIB
 #include <taglib/audioproperties.h>
 #include <taglib/fileref.h>
 #include <taglib/tag.h>
+#endif
 
 LocalMusicService::LocalMusicService(PlaybackController *playbackController, QObject *parent)
     : QObject(parent), m_playbackController(playbackController) {
@@ -151,6 +153,7 @@ void LocalMusicService::startScan() {
         QString album = fi.dir().dirName();
         qint64 durationMs = 0;
 
+#ifdef HAVE_TAGLIB
         TagLib::FileRef f(filePath.toUtf8().constData());
         if (!f.isNull() && f.tag()) {
           const TagLib::Tag *tag = f.tag();
@@ -169,6 +172,7 @@ void LocalMusicService::startScan() {
             }
           }
         }
+#endif
 
         const QString trackId = QStringLiteral("local:") +
             QString::fromUtf8(QCryptographicHash::hash(filePath.toUtf8(), QCryptographicHash::Md5).toHex());
