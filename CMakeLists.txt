@@ -856,6 +856,10 @@ else()
             RUNTIME
             DESTINATION
             "${YAMUSIC_RUNTIME_DESTINATION}"
+
+            LIBRARY
+            DESTINATION
+            "${YAMUSIC_RUNTIME_DESTINATION}"
     )
 
 endif()
