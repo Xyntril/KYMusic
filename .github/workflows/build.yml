@@ -256,7 +256,7 @@ jobs:
         id: host-qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.8.0'
+          version: '6.11.2'
           host: 'linux'
           target: 'desktop'
           modules: 'qtshadertools'
@@ -266,7 +266,7 @@ jobs:
         id: android-qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.8.0'
+          version: '6.11.2'
           host: 'all_os'
           target: 'android'
           arch: 'android_arm64_v8a'
