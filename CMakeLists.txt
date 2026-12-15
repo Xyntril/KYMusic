@@ -699,6 +699,7 @@ if(ANDROID)
             QT_ANDROID_MIN_SDK_VERSION 26
             QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
             QT_ANDROID_VERSION_CODE 1
+            PREFIX "lib"
     )
 endif()
 
