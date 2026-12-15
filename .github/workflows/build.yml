@@ -184,6 +184,8 @@ jobs:
             libfreetype6 \
             libharfbuzz0b \
             libcom-err2 \
+            qml6-module-qt-labs-platform \
+            qml6-module-org-kde-desktop \
             fonts-dejavu-core \
             libasound2t64 \
             libfuse2t64 \
@@ -261,7 +263,7 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: '6.8.0'
-          host: 'linux'
+          host: 'all_os'
           target: 'android'
           arch: 'android_arm64_v8a'
           modules: 'qtmultimedia qtshadertools qtsvg'
