@@ -203,10 +203,12 @@ int main(int argc, char *argv[])
 
     const auto rootObjects = engine.rootObjects();
     if (!rootObjects.isEmpty()) {
+#if !defined(Q_OS_ANDROID)
         if (auto *window = qobject_cast<QQuickWindow *>(rootObjects.first())) {
             trayController->setWindow(window);
             menuManager->attachToWindow(window);
         }
+#endif
     }
 
     return QApplication::exec();
