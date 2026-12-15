@@ -55,6 +55,8 @@ jobs:
             qt6-svg-dev \
             libtag1-dev \
             libxkbcommon-dev \
+            xvfb \
+            libxcb-cursor0 \
             extra-cmake-modules \
             libkf6coreaddons-dev \
             libkf6colorscheme-dev \
@@ -103,7 +105,7 @@ jobs:
 
       - name: Run Tests
         run: |
-          ctest --test-dir build --output-on-failure
+          xvfb-run -a ctest --test-dir build --output-on-failure
 
       - name: Install
         run: |
@@ -180,6 +182,10 @@ jobs:
             libsndfile1 \
             libfontconfig1 \
             libfreetype6 \
+            libharfbuzz0b \
+            libcom-err2 \
+            qml6-module-qt-labs-platform \
+            qml6-module-org-kde-desktop \
             fonts-dejavu-core \
             libasound2t64 \
             libfuse2t64 \
@@ -189,6 +195,9 @@ jobs:
         run: |
           chmod +x KYMusic-*.AppImage
           export APPIMAGE_EXTRACT_AND_RUN=1
+          # The AppImage does not yet bundle organically Qt.labs.platform and
+          # org.kde.desktop QML modules; provide them from the system Qt.
+          export QML2_IMPORT_PATH="${QML2_IMPORT_PATH:+$QML2_IMPORT_PATH:}/usr/lib/x86_64-linux-gnu/qt6/qml"
           set +e
           xvfb-run -a timeout --signal=KILL 25 \
             ./KYMusic-*.AppImage --appimage-extract-and-run > app.log 2>&1
@@ -230,7 +239,7 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Install Android NDK & SDK components
         run: |
@@ -244,41 +253,44 @@ jobs:
           sudo apt-get install -y ninja-build
 
       - name: Install Host Qt (for host tools)
+        id: host-qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.8.0'
+          version: '6.8.3'
           host: 'linux'
           target: 'desktop'
+          modules: 'qtshadertools'
           dir: '${{ runner.temp }}/qt-host'
 
       - name: Install Android Qt
+        id: android-qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.8.0'
-          host: 'linux'
+          version: '6.8.3'
+          host: 'all_os'
           target: 'android'
           arch: 'android_arm64_v8a'
-          modules: 'qtmultimedia qtshadertools qtsvg'
+          modules: 'qtmultimedia qtshadertools'
 
       - name: Set Qt paths
         run: |
-          echo "QT_HOST_PATH=${{ runner.temp }}/qt-host/6.8.0/gcc_64" >> "$GITHUB_ENV"
-          echo "QT_DIR=${{ env.Qt6_DIR }}" >> "$GITHUB_ENV"
+          echo "QT_HOST_PATH=${{ steps.host-qt.outputs['qt-root-dir'] }}" >> "$GITHUB_ENV"
+          echo "QT_DIR=${{ steps.android-qt.outputs['qt-root-dir'] }}" >> "$GITHUB_ENV"
 
       - name: Build and install ECM (Extra CMake Modules)
         run: |
           git clone --depth 1 --branch v6.10.0 https://invent.kde.org/frameworks/extra-cmake-modules.git
-          cmake -B build-ecm -S extra-cmake-modules -DCMAKE_INSTALL_PREFIX="${{ env.Qt6_DIR }}"
-          sudo cmake --install build-ecm
+          cmake -B build-ecm -S extra-cmake-modules -DCMAKE_INSTALL_PREFIX="${{ env.QT_DIR }}"
+          cmake --install build-ecm
 
       - name: Build and install Kirigami for Android
         run: |
           git clone --depth 1 --branch v6.10.0 https://invent.kde.org/frameworks/kirigami.git
-          ${{ env.Qt6_DIR }}/bin/qt-cmake \
+          ${{ env.QT_DIR }}/bin/qt-cmake \
             -B build-kirigami \
             -S kirigami \
             -DQT_HOST_PATH="${QT_HOST_PATH}" \
-            -DCMAKE_INSTALL_PREFIX="${{ env.Qt6_DIR }}" \
+            -DCMAKE_INSTALL_PREFIX="${{ env.QT_DIR }}" \
             -DBUILD_TESTING=OFF \
             -DBUILD_EXAMPLES=OFF
           cmake --build build-kirigami --parallel
@@ -286,7 +298,7 @@ jobs:
 
       - name: Configure KYMusic for Android
         run: |
-          ${{ env.Qt6_DIR }}/bin/qt-cmake \
+          ${{ env.QT_DIR }}/bin/qt-cmake \
             -S . \
             -B build-android \
             -G Ninja \
