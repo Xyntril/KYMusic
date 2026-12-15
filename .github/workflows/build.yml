@@ -281,7 +281,7 @@ jobs:
         run: |
           git clone --depth 1 --branch v6.10.0 https://invent.kde.org/frameworks/extra-cmake-modules.git
           cmake -B build-ecm -S extra-cmake-modules -DCMAKE_INSTALL_PREFIX="${{ env.QT_DIR }}"
-          sudo cmake --install build-ecm
+          cmake --install build-ecm
 
       - name: Build and install Kirigami for Android
         run: |
