@@ -259,6 +259,7 @@ jobs:
           version: '6.8.0'
           host: 'linux'
           target: 'desktop'
+          modules: 'qtshadertools'
           dir: '${{ runner.temp }}/qt-host'
 
       - name: Install Android Qt
